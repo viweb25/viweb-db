@@ -41,7 +41,8 @@ def test_migrations_and_diagnostic_functions():
                     await connection.scalar(text("SELECT platform.usp_is_replica()")), bool
                 )
                 sizes = await connection.execute(text("SELECT * FROM platform.usp_table_sizes()"))
-                assert "public.organisations" in {row.table_name for row in sizes}
+                tables = {row.table_name for row in sizes}
+                assert {"public.organisations", "public.roi_configs"} <= tables
                 routines = await connection.execute(
                     text("""
                     SELECT p.proname, p.prosecdef FROM pg_proc p
